@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bongo Boltu eFootball Arena — Season 1</title>
+  <style>
+    :root {
+      --bg-dark: #140812;
+      --bg-card: #220d1e;
+      --bg-card-soft: #2e1229;
+      --gold: #ffd166;
+      --gold-deep: #d49b27;
+      --pink: #ff4da6;
+      --pink-soft: #ff8ec7;
+      --text: #fff7fc;
+      --muted: #d6b6cb;
+      --border: rgba(255, 209, 102, 0.32);
+      --ok: #38d996;
+      --warn: #ffbe3b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255, 77, 166, 0.24), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(255, 209, 102, 0.22), transparent 45%),
+        linear-gradient(160deg, #120610 0%, #1d091a 55%, #130711 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 56px;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      background: rgba(34, 13, 30, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      background: linear-gradient(90deg, var(--gold), var(--pink-soft));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-soft);
+      color: var(--gold);
+    }
+
+    .pill.live {
+      border-color: rgba(56, 217, 150, 0.5);
+      color: var(--ok);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-deep));
+      color: #1b0b17;
+    }
+
+    .btn-pink {
+      background: linear-gradient(135deg, var(--pink), #c92a7c);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: var(--bg-card-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(255, 77, 166, 0.2), rgba(255, 209, 102, 0.15));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 18px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hero h2 {
+      font-size: 1.5rem;
+      color: var(--gold);
+    }
+
+    .countdown {
+      display: flex;
+      gap: 8px;
+    }
+
+    .cd-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      text-align: center;
+      min-width: 64px;
+    }
+
+    .cd-box strong {
+      display: block;
+      font-size: 1.15rem;
+      color: var(--pink-soft);
+    }
+
+    .cd-box span {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--gold), var(--pink));
+      color: #170813;
+    }
+
+    .panel {
+      display: none;
+      background: rgba(34, 13, 30, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+    }
+
+    .card h3 {
+      color: var(--gold);
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #170814;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid rgba(255, 209, 102, 0.16);
+      text-align: left;
+    }
+
+    th { color: var(--gold); }
+
+    .pass-card {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(255, 209, 102, 0.2), rgba(255, 77, 166, 0.24));
+      border: 1.5px solid var(--gold);
+    }
+
+    .pass-card .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--gold);
+      color: #180813;
+      font-weight: 700;
+      font-size: 0.72rem;
+      margin-bottom: 8px;
+    }
+
+    .msg {
+      margin-top: 10px;
+      font-size: 0.86rem;
+      color: var(--pink-soft);
+    }
+
+    .muted { color: var(--muted); font-size: 0.86rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Bongo Boltu eFootball Arena — Season 1</h1>
+        <p>Official Tournament Hub • Organizer: Md Imran</p>
+      </div>
+      <div class="status-row">
+        <span id="syncStatus" class="pill">Local Storage Active</span>
+        <span id="adminStatus" class="pill">Admin Locked</span>
+        <button id="adminToggleBtn" class="btn-gold" onclick="toggleAdmin()">Unlock Admin</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h2>Bongo Boltu Champions Cup — Season 1</h2>
+          <p class="muted">Real-player roster only • Live points &amp; fixtures • Match result OCR scanner</p>
+        </div>
+        <div class="countdown" id="countdown">
+          <div class="cd-box"><strong id="cdDays">00</strong><span>DAYS</span></div>
+          <div class="cd-box"><strong id="cdHours">00</strong><span>HRS</span></div>
+          <div class="cd-box"><strong id="cdMins">00</strong><span>MIN</span></div>
+          <div class="cd-box"><strong id="cdSecs">00</strong><span>SEC</span></div>
+        </div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="btn-ghost tab-btn active" onclick="showTab('points', this)">Points Table</button>
+      <button class="btn-ghost tab-btn" onclick="showTab('register', this)">Player Pass</button>
+      <button class="btn-ghost tab-btn" onclick="showTab('fixtures', this)">Fixtures &amp; OCR</button>
+      <button class="btn-ghost tab-btn" onclick="showTab('playoffs', this)">Playoffs &amp; Prizes</button>
+      <button class="btn-ghost tab-btn" onclick="showTab('sync', this)">Firebase Sync</button>
+    </nav>
+
+    <section id="points" class="panel active">
+      <h3>Season 1 Points Table</h3>
+      <p class="muted">Zero pre-filled sample players. Registered real players appear automatically.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Player</th>
+            <th>Club</th>
+            <th>P</th>
+            <th>W</th>
+            <th>D</th>
+            <th>L</th>
+            <th>GD</th>
+            <th>PTS</th>
+          </tr>
+        </thead>
+        <tbody id="pointsBody"></tbody>
+      </table>
+    </section>
+
+    <section id="register" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Register Real Player</h3>
+          <form onsubmit="registerPlayer(event)">
+            <label for="playerName">Real Player Name</label>
+            <input id="playerName" required placeholder="e.g. Tariq Hasan" />
+
+            <label for="playerTag">eFootball ID / Handle</label>
+            <input id="playerTag" required placeholder="e.g. tariq_ef26" />
+
+            <label for="playerClub">Team / Club Name</label>
+            <input id="playerClub" required placeholder="e.g. Dhaka Strikers" />
+
+            <button type="submit" class="btn-pink" style="margin-top: 14px;">Generate Season 1 Pass</button>
+            <div id="regMsg" class="msg"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>VIP Season 1 Player Pass</h3>
+          <p class="muted">Generated pass preview for your registered roster.</p>
+          <div id="passPreview" class="pass-card">
+            <span class="badge">SEASON 1 ROSTER</span>
+            <h4 id="passName">No Player Selected Yet</h4>
+            <p class="muted" id="passMeta">Register a real player to generate an official pass.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="fixtures" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Match Result OCR Scanner</h3>
+          <p class="muted">Upload a match screenshot or enter score text (Admin PIN 1234 required to save).</p>
+          <label for="ocrFile">Match Screenshot</label>
+          <input id="ocrFile" type="file" accept="image/*" onchange="handleOcrFile(event)" />
+
+          <label for="ocrText">Detected / Manual Score Line</label>
+          <input id="ocrText" placeholder="e.g. Tariq Hasan 3 - 1 Rahim Ali" />
+
+          <button class="btn-gold" style="margin-top: 12px;" onclick="applyMatchResult()">Record Result (Admin)</button>
+          <div id="ocrMsg" class="msg"></div>
+        </div>
+
+        <div class="card">
+          <h3>Recorded Match Schedule &amp; Results</h3>
+          <table>
+            <thead>
+              <tr><th>Match</th><th>Score</th></tr>
+            </thead>
+            <tbody id="matchesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="playoffs" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3>Playoff Format</h3>
+          <p class="muted">Top 4 players from the group standings advance to Semi-Finals and the Season 1 Grand Final.</p>
+        </div>
+        <div class="card">
+          <h3>Season 1 Prize Pool</h3>
+          <p class="muted">Champion trophy + VIP Season 1 Hall of Fame badge, Runner-Up title, and Semi-Finalist honors.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="sync" class="panel">
+      <h3>Firebase Realtime Database Configuration</h3>
+      <p class="muted">Optional live cloud sync with automatic localStorage fallback.</p>
+      <label for="fbUrl">Firebase Realtime Database URL</label>
+      <input id="fbUrl" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+      <button class="btn-gold" style="margin-top: 12px;" onclick="saveFirebaseUrl()">Save Sync Endpoint</button>
+      <div id="fbMsg" class="msg"></div>
+    </section>
+  </div>
+
+  <script>
+    const ADMIN_PIN = '1234';
+    const STORAGE_KEY = 'bongo_boltu_s1_state_v1';
+    let isAdmin = false;
+
+    const defaultState = {
+      players: [],
+      matches: [],
+      firebaseUrl: ''
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          players: Array.isArray(parsed.players) ? parsed.players : [],
+          matches: Array.isArray(parsed.matches) ? parsed.matches : [],
+          firebaseUrl: typeof parsed.firebaseUrl === 'string' ? parsed.firebaseUrl : ''
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      if (state.firebaseUrl) {
+        pushToFirebase();
+      }
+    }
+
+    async function pushToFirebase() {
+      const url = state.firebaseUrl.trim().replace(/\/+$/, '');
+      if (!url) return;
+      try {
+        await fetch(`${url}/bongo_boltu_season1.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ players: state.players, matches: state.matches, updatedAt: Date.now() })
+        });
+        document.getElementById('syncStatus').textContent = 'Firebase Synced';
+        document.getElementById('syncStatus').classList.add('live');
+      } catch {
+        document.getElementById('syncStatus').textContent = 'Local Fallback';
+      }
+    }
+
+    function toggleAdmin() {
+      if (isAdmin) {
+        isAdmin = false;
+        updateAdminBadge();
+        return;
+      }
+      const pin = prompt('Enter Organizer Admin PIN:');
+      if (pin === ADMIN_PIN) {
+        isAdmin = true;
+        updateAdminBadge();
+      } else if (pin !== null) {
+        alert('Incorrect PIN.');
+      }
+    }
+
+    function updateAdminBadge() {
+      const badge = document.getElementById('adminStatus');
+      const btn = document.getElementById('adminToggleBtn');
+      if (isAdmin) {
+        badge.textContent = 'Admin Unlocked';
+        badge.classList.add('live');
+        btn.textContent = 'Lock Admin';
+      } else {
+        badge.textContent = 'Admin Locked';
+        badge.classList.remove('live');
+        btn.textContent = 'Unlock Admin';
+      }
+    }
+
+    function showTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function registerPlayer(e) {
+      e.preventDefault();
+      const name = document.getElementById('playerName').value.trim();
+      const tag = document.getElementById('playerTag').value.trim();
+      const club = document.getElementById('playerClub').value.trim();
+      const msg = document.getElementById('regMsg');
+
+      if (!name || !tag || !club) return;
+
+      const exists = state.players.some(p => p.name.toLowerCase() === name.toLowerCase());
+      if (exists) {
+        msg.textContent = 'This player is already registered in Season 1.';
+        return;
+      }
+
+      const player = { name, tag, club, p: 0, w: 0, d: 0, l: 0, gd: 0, pts: 0 };
+      state.players.push(player);
+      saveState();
+
+      document.getElementById('passName').textContent = `${player.name} (${player.tag})`;
+      document.getElementById('passMeta').textContent = `Club: ${player.club} • Bongo Boltu eFootball Arena — Season 1`;
+      msg.textContent = 'Player added to official roster!';
+      e.target.reset();
+    }
+
+    function handleOcrFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      document.getElementById('ocrMsg').textContent =
+        `Loaded "${file.name}". Confirm or type the score line below (e.g. Player A 2 - 1 Player B).`;
+    }
+
+    function applyMatchResult() {
+      const msg = document.getElementById('ocrMsg');
+      if (!isAdmin) {
+        msg.textContent = 'Unlock Organizer Admin (PIN 1234) before saving results.';
+        return;
+      }
+      const line = document.getElementById('ocrText').value.trim();
+      const match = line.match(/^(.+?)\s+(\d+)\s*-\s*(\d+)\s+(.+)$/);
+      if (!match) {
+        msg.textContent = 'Use format: Player One 2 - 1 Player Two';
+        return;
+      }
+
+      const [, p1Name, g1Str, g2Str, p2Name] = match;
+      const g1 = Number(g1Str);
+      const g2 = Number(g2Str);
+
+      const p1 = state.players.find(p => p.name.toLowerCase() === p1Name.trim().toLowerCase());
+      const p2 = state.players.find(p => p.name.toLowerCase() === p2Name.trim().toLowerCase());
+
+      if (!p1 || !p2) {
+        msg.textContent = 'Both players must be registered in the real-player roster first.';
+        return;
+      }
+
+      p1.p += 1; p2.p += 1;
+      p1.gd += (g1 - g2);
+      p2.gd += (g2 - g1);
+
+      if (g1 > g2) {
+        p1.w += 1; p1.pts += 3; p2.l += 1;
+      } else if (g2 > g1) {
+        p2.w += 1; p2.pts += 3; p1.l += 1;
+      } else {
+        p1.d += 1; p2.d += 1; p1.pts += 1; p2.pts += 1;
+      }
+
+      state.matches.unshift({ label: `${p1.name} vs ${p2.name}`, score: `${g1} - ${g2}` });
+      document.getElementById('ocrText').value = '';
+      msg.textContent = 'Match result recorded and standings updated.';
+      saveState();
+    }
+
+    function saveFirebaseUrl() {
+      state.firebaseUrl = document.getElementById('fbUrl').value.trim();
+      saveState();
+      document.getElementById('fbMsg').textContent = state.firebaseUrl
+        ? 'Firebase URL saved. Syncing roster & matches.'
+        : 'Cleared Firebase URL. Running in localStorage mode.';
+    }
+
+    function renderAll() {
+      const body = document.getElementById('pointsBody');
+      const sorted = [...state.players].sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.w - a.w);
+
+      if (sorted.length === 0) {
+        body.innerHTML = '<tr><td colspan="9" class="muted">No registered players yet. Open Player Pass to register real players.</td></tr>';
+      } else {
+        body.innerHTML = sorted.map((p, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${p.name}</td>
+            <td>${p.club}</td>
+            <td>${p.p}</td>
+            <td>${p.w}</td>
+            <td>${p.d}</td>
+            <td>${p.l}</td>
+            <td>${p.gd}</td>
+            <td><strong>${p.pts}</strong></td>
+          </tr>
+        `).join('');
+      }
+
+      const mBody = document.getElementById('matchesBody');
+      if (state.matches.length === 0) {
+        mBody.innerHTML = '<tr><td colspan="2" class="muted">No matches recorded yet.</td></tr>';
+      } else {
+        mBody.innerHTML = state.matches.map(m => `<tr><td>${m.label}</td><td>${m.score}</td></tr>`).join('');
+      }
+
+      document.getElementById('fbUrl').value = state.firebaseUrl || '';
+    }
+
+    const targetDate = new Date('2026-12-20T18:00:00Z').getTime();
+    setInterval(() => {
+      const diff = Math.max(0, targetDate - Date.now());
+      document.getElementById('cdDays').textContent = String(Math.floor(diff / 86400000)).padStart(2, '0');
+      document.getElementById('cdHours').textContent = String(Math.floor((diff % 86400000) / 3600000)).padStart(2, '0');
+      document.getElementById('cdMins').textContent = String(Math.floor((diff % 3600000) / 60000)).padStart(2, '0');
+      document.getElementById('cdSecs').textContent = String(Math.floor((diff % 60000) / 1000)).padStart(2, '0');
+    }, 1000);
+
+    renderAll();
+  </script>
+</body>
+</html>
